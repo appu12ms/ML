@@ -1,0 +1,89 @@
+Slip 26
+
+Q.1. Create KNN model on Indian diabetes patient’s database and predict whether a new 
+patient is diabetic (1) or not (0). Find optimal value of K.                                        
+[15 M] 
+
+# Import libraries
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.metrics import accuracy_score
+import matplotlib.pyplot as plt
+
+# Load dataset (replace 'diabetes.csv' with your file)
+df = pd.read_csv('diabetes.csv')
+
+# Features and target
+X = df.drop('Outcome', axis=1)  # 'Outcome' is 1 for diabetic, 0 for non-diabetic
+y = df['Outcome']
+
+# Split dataset into training and testing
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# Standardize features
+scaler = StandardScaler()
+X_train = scaler.fit_transform(X_train)
+X_test = scaler.transform(X_test)
+
+# Find optimal K
+accuracy_list = []
+k_range = range(1, 21)
+for k in k_range:
+    knn = KNeighborsClassifier(n_neighbors=k)
+    knn.fit(X_train, y_train)
+    y_pred = knn.predict(X_test)
+    accuracy_list.append(accuracy_score(y_test, y_pred))
+
+# Plot accuracy vs K
+plt.plot(k_range, accuracy_list, marker='o')
+plt.xlabel('K value')
+plt.ylabel('Accuracy')
+plt.title('KNN Accuracy for different K')
+plt.show()
+
+# Choose optimal K
+optimal_k = k_range[accuracy_list.index(max(accuracy_list))]
+print("Optimal K:", optimal_k)
+
+# Train KNN with optimal K
+knn = KNeighborsClassifier(n_neighbors=optimal_k)
+knn.fit(X_train, y_train)
+
+# Predict a new patient (example input)
+new_patient = [[6,148,72,35,0,33.6,0.627,50]]  # Replace with actual patient values
+new_patient_scaled = scaler.transform(new_patient)
+prediction = knn.predict(new_patient_scaled)
+print("Prediction for new patient (1=Diabetic, 0=Not Diabetic):", prediction[0])
+
+
+
+Q.2. Use Apriori algorithm on groceries dataset to find which items are brought together.  
+Use minimum support =0.25
+
+
+# Import libraries
+import pandas as pd
+from mlxtend.frequent_patterns import apriori, association_rules
+from mlxtend.preprocessing import TransactionEncoder
+
+# Load groceries dataset (replace 'groceries.csv' with your file)
+data = pd.read_csv('groceries.csv', header=None)
+
+# Convert dataset to list of lists
+transactions = data.values.tolist()
+transactions = [[str(item) for item in t if str(item) != 'nan'] for t in transactions]
+
+# One-hot encode the transactions
+te = TransactionEncoder()
+te_ary = te.fit(transactions).transform(transactions)
+df_onehot = pd.DataFrame(te_ary, columns=te.columns_)
+
+# Apply Apriori algorithm
+frequent_itemsets = apriori(df_onehot, min_support=0.25, use_colnames=True)
+print("Frequent Itemsets:\n", frequent_itemsets)
+
+# Generate association rules
+rules = association_rules(frequent_itemsets, metric='confidence', min_threshold=0.5)
+print("\nAssociation Rules:\n", rules)

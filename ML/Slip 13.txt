@@ -1,0 +1,109 @@
+Slip 13
+
+Q.1. Create RNN model and analyze the Google stock price dataset. Find out increasing or     
+decreasing trends of stock price for the next day. 
+[15 M] 
+
+# Import libraries
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.preprocessing import MinMaxScaler
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Dense, SimpleRNN, LSTM
+from sklearn.metrics import mean_squared_error
+
+# Load Google stock price dataset (replace 'Google_Stock_Price.csv' with your file)
+df = pd.read_csv('Google_Stock_Price.csv')
+df = df[['Open']]  # Use 'Open' price
+
+# Check data
+print(df.head())
+
+# Scale data
+scaler = MinMaxScaler(feature_range=(0,1))
+scaled_data = scaler.fit_transform(df)
+
+# Prepare training data (using past 60 days to predict next day)
+X_train = []
+y_train = []
+for i in range(60, len(scaled_data)):
+    X_train.append(scaled_data[i-60:i, 0])
+    y_train.append(scaled_data[i, 0])
+
+X_train, y_train = np.array(X_train), np.array(y_train)
+X_train = np.reshape(X_train, (X_train.shape[0], X_train.shape[1], 1))  # RNN input shape
+
+# Build RNN model
+model = Sequential()
+model.add(SimpleRNN(units=50, activation='tanh', input_shape=(X_train.shape[1],1)))
+model.add(Dense(1))
+model.compile(optimizer='adam', loss='mean_squared_error')
+
+# Train model
+model.fit(X_train, y_train, epochs=20, batch_size=32)
+
+# Predict next day trend
+last_60_days = scaled_data[-60:]
+X_test = np.array([last_60_days])
+X_test = np.reshape(X_test, (X_test.shape[0], X_test.shape[1], 1))
+predicted_price_scaled = model.predict(X_test)
+predicted_price = scaler.inverse_transform(predicted_price_scaled)
+print("Predicted next day Google stock price:", predicted_price[0][0])
+
+# Determine trend (increase/decrease)
+if predicted_price[0][0] > df['Open'].values[-1]:
+    print("Trend: Increasing")
+else:
+    print("Trend: Decreasing")
+
+
+
+
+Q.2. Write a python program to implement simple Linear Regression for predicting house 
+price.
+
+
+# Import libraries
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error
+import matplotlib.pyplot as plt
+
+# Load dataset (replace 'house.csv' with your file)
+df = pd.read_csv('house.csv')
+
+# Check and remove null values
+print("Null values:\n", df.isnull().sum())
+df = df.dropna()
+
+# Features and target
+X = df[['Area']]  # example feature
+y = df['Price']
+
+# Split data into training and testing sets
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# Train Simple Linear Regression model
+model = LinearRegression()
+model.fit(X_train, y_train)
+
+# Predict
+y_pred = model.predict(X_test)
+
+# Evaluate
+mse = mean_squared_error(y_test, y_pred)
+print("Mean Squared Error:", mse)
+print("Model Coefficient:", model.coef_[0])
+print("Model Intercept:", model.intercept_)
+
+# Plot regression line
+plt.scatter(X, y, color='blue')
+plt.plot(X_test, y_pred, color='red')
+plt.xlabel('Area')
+plt.ylabel('Price')
+plt.title('Simple Linear Regression: House Price Prediction')
+plt.show()
+
+

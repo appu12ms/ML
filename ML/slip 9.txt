@@ -1,0 +1,107 @@
+slip 9
+
+Q.1. Implement Ridge Regression and Lasso regression model using boston_houses.csv  
+and take only ‘RM’ and ‘Price’ of the houses. Divide the data as training and testing  
+data. Fit line using Ridge regression and to find price of a house if it contains 5 rooms 
+and compare results.                                                                                             
+[15 M] 
+
+# Import libraries
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import Ridge, Lasso
+from sklearn.metrics import mean_squared_error
+import matplotlib.pyplot as plt
+
+# Load dataset (replace 'boston_houses.csv' with your file)
+df = pd.read_csv('boston_houses.csv')
+
+# Select only 'RM' and 'Price'
+df = df[['RM', 'Price']]
+
+# Check for null values
+print("Null values:\n", df.isnull().sum())
+df = df.dropna()
+
+# Features and target
+X = df[['RM']]
+y = df['Price']
+
+# Split into training and testing data
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# Ridge Regression
+ridge_model = Ridge(alpha=1.0)
+ridge_model.fit(X_train, y_train)
+y_pred_ridge = ridge_model.predict(X_test)
+print("Ridge Regression MSE:", mean_squared_error(y_test, y_pred_ridge))
+
+# Lasso Regression
+lasso_model = Lasso(alpha=0.1)
+lasso_model.fit(X_train, y_train)
+y_pred_lasso = lasso_model.predict(X_test)
+print("Lasso Regression MSE:", mean_squared_error(y_test, y_pred_lasso))
+
+# Predict price for house with 5 rooms using Ridge Regression
+price_ridge_5rooms = ridge_model.predict([[5]])[0]
+price_lasso_5rooms = lasso_model.predict([[5]])[0]
+print("\nPredicted Price for 5 rooms (Ridge):", price_ridge_5rooms)
+print("Predicted Price for 5 rooms (Lasso):", price_lasso_5rooms)
+
+# Plot regression lines
+plt.scatter(X, y, color='blue')
+plt.plot(X, ridge_model.predict(X), color='red', label='Ridge Regression')
+plt.plot(X, lasso_model.predict(X), color='green', label='Lasso Regression')
+plt.xlabel('Number of Rooms (RM)')
+plt.ylabel('Price')
+plt.title('Ridge vs Lasso Regression')
+plt.legend()
+plt.show()
+
+
+
+Q.2. Write a python program to implement Linear SVM using UniversalBank.csv 
+
+
+# Import libraries
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.svm import SVC
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+
+# Load dataset (replace 'UniversalBank.csv' with your file)
+df = pd.read_csv('UniversalBank.csv')
+
+# Check for null values
+print("Null values:\n", df.isnull().sum())
+df = df.dropna()
+
+# Select features and target
+# Example: Predict 'Personal Loan' using numerical features
+X = df[['Age','Income','CCAvg','Education','Mortgage']]  # select relevant features
+y = df['Personal Loan']  # target variable (0 or 1)
+
+# Split data into training/testing sets
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# Standardize features
+scaler = StandardScaler()
+X_train = scaler.fit_transform(X_train)
+X_test = scaler.transform(X_test)
+
+# Train Linear SVM
+svm_model = SVC(kernel='linear', random_state=42)
+svm_model.fit(X_train, y_train)
+
+# Predict on test data
+y_pred = svm_model.predict(X_test)
+
+# Evaluate model
+accuracy = accuracy_score(y_test, y_pred)
+cm = confusion_matrix(y_test, y_pred)
+report = classification_report(y_test, y_pred)
+
+print("Accuracy:", accuracy)
+print("\nConfusion Matrix:\n", cm)
+print("\nClassification Report:\n", report)

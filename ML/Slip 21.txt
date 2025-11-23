@@ -1,0 +1,99 @@
+Slip 21
+
+Q.1. Create a multiple linear regression model for house price dataset divide dataset into 
+train and test data while giving it to model and predict prices of house.             
+[15 M] 
+
+# Import libraries
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error, r2_score
+import matplotlib.pyplot as plt
+
+# Load house price dataset (replace 'house.csv' with your file)
+df = pd.read_csv('house.csv')
+
+# Remove null values
+df = df.dropna()
+
+# Features and target
+X = df.drop('Price', axis=1)
+y = df['Price']
+
+# Split dataset into training and testing
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# Train Multiple Linear Regression model
+mlr_model = LinearRegression()
+mlr_model.fit(X_train, y_train)
+
+# Predict prices on test data
+y_pred = mlr_model.predict(X_test)
+
+# Evaluate model
+mse = mean_squared_error(y_test, y_pred)
+r2 = r2_score(y_test, y_pred)
+print("Mean Squared Error:", mse)
+print("R-squared:", r2)
+print("Coefficients:", mlr_model.coef_)
+print("Intercept:", mlr_model.intercept_)
+
+# Optional: plot actual vs predicted
+plt.scatter(y_test, y_pred, color='blue')
+plt.plot([y_test.min(), y_test.max()], [y_test.min(), y_test.max()], color='red', linewidth=2)
+plt.xlabel('Actual Price')
+plt.ylabel('Predicted Price')
+plt.title('Multiple Linear Regression: House Price Prediction')
+plt.show()
+
+
+Q.2. Write a python program to implement Linear SVM using UniversalBank.csv.
+
+
+# Import libraries
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler, LabelEncoder
+from sklearn.svm import SVC
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+
+# Load dataset (replace 'UniversalBank.csv' with your file)
+df = pd.read_csv('UniversalBank.csv')
+
+# Drop unnecessary columns if any (e.g., 'ID', 'ZIP Code')
+df = df.drop(['ID', 'ZIP Code'], axis=1, errors='ignore')
+
+# Encode categorical columns if any
+categorical_cols = df.select_dtypes(include='object').columns
+le = LabelEncoder()
+for col in categorical_cols:
+    df[col] = le.fit_transform(df[col])
+
+# Features and target (assuming 'Personal Loan' is target)
+X = df.drop('Personal Loan', axis=1)
+y = df['Personal Loan']
+
+# Split dataset
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# Standardize features
+scaler = StandardScaler()
+X_train = scaler.fit_transform(X_train)
+X_test = scaler.transform(X_test)
+
+# Train Linear SVM
+svm_model = SVC(kernel='linear', random_state=42)
+svm_model.fit(X_train, y_train)
+
+# Predict
+y_pred = svm_model.predict(X_test)
+
+# Evaluate
+accuracy = accuracy_score(y_test, y_pred)
+cm = confusion_matrix(y_test, y_pred)
+report = classification_report(y_test, y_pred)
+
+print("Linear SVM Accuracy:", accuracy)
+print("\nConfusion Matrix:\n", cm)
+print("\nClassification Report:\n", report)

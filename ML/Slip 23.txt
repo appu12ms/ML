@@ -1,0 +1,78 @@
+Slip 23
+
+Q.1. Fit the simple linear regression and polynomial linear regression models to 
+Salary_positions.csv data. Find which one is more accurately fitting to the given  
+data. Also predict the salaries of level 11 and level 12 employees.   
+[15 M] 
+
+# Import libraries
+import pandas as pd
+import numpy as np
+from sklearn.linear_model import LinearRegression
+from sklearn.preprocessing import PolynomialFeatures
+from sklearn.metrics import mean_squared_error
+import matplotlib.pyplot as plt
+
+# Load Salary dataset
+df = pd.read_csv('Salary_positions.csv')
+
+# Feature and target
+X = df[['Level']].values
+y = df['Salary'].values
+
+# Simple Linear Regression
+lin_model = LinearRegression()
+lin_model.fit(X, y)
+y_pred_lin = lin_model.predict(X)
+mse_lin = mean_squared_error(y, y_pred_lin)
+print("Simple Linear Regression MSE:", mse_lin)
+
+# Polynomial Regression (degree=2)
+poly = PolynomialFeatures(degree=2)
+X_poly = poly.fit_transform(X)
+poly_model = LinearRegression()
+poly_model.fit(X_poly, y)
+y_pred_poly = poly_model.predict(X_poly)
+mse_poly = mean_squared_error(y, y_pred_poly)
+print("Polynomial Regression MSE:", mse_poly)
+
+# Predict salaries for Level 11 and 12
+levels = np.array([[11],[12]])
+salary_lin = lin_model.predict(levels)
+salary_poly = poly_model.predict(poly.transform(levels))
+print("\nPredicted Salary - Linear Regression (Level 11,12):", salary_lin)
+print("Predicted Salary - Polynomial Regression (Level 11,12):", salary_poly)
+
+# Plot results
+plt.scatter(X, y, color='blue')
+plt.plot(X, y_pred_lin, color='red', label='Linear Regression')
+plt.plot(X, y_pred_poly, color='green', label='Polynomial Regression')
+plt.xlabel('Level')
+plt.ylabel('Salary')
+plt.title('Linear vs Polynomial Regression')
+plt.legend()
+plt.show()
+
+# Determine which fits better
+if mse_poly < mse_lin:
+    print("\nPolynomial Regression fits the data better.")
+else:
+    print("\nSimple Linear Regression fits the data better.")
+
+
+Q.2. Write a python program to find all null values from a dataset and remove them.
+
+
+# Import libraries
+import pandas as pd
+
+# Load dataset (replace 'data.csv' with your file)
+df = pd.read_csv('data.csv')
+
+# Find all null values
+print("Null values in each column:\n", df.isnull().sum())
+
+# Remove rows with null values
+df_clean = df.dropna()
+
+print("\nDataset after removing null values:\n", df_clean.head())

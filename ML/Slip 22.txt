@@ -1,0 +1,77 @@
+Slip 22
+Q.1. Write a python program to implement simple Linear Regression for predicting house 
+price.                                                                                                                     
+[15 M] 
+
+# Import libraries
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error, r2_score
+import matplotlib.pyplot as plt
+
+# Load house price dataset (replace 'house.csv' with your file)
+df = pd.read_csv('house.csv')
+
+# Check and remove null values
+df = df.dropna()
+
+# Feature and target (choose one feature for simple linear regression, e.g., 'RM')
+X = df[['RM']]  # Average number of rooms
+y = df['Price']
+
+# Split dataset
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# Train Simple Linear Regression model
+model = LinearRegression()
+model.fit(X_train, y_train)
+
+# Predict on test data
+y_pred = model.predict(X_test)
+
+# Evaluate model
+mse = mean_squared_error(y_test, y_pred)
+r2 = r2_score(y_test, y_pred)
+print("Mean Squared Error:", mse)
+print("R-squared:", r2)
+print("Coefficient:", model.coef_[0])
+print("Intercept:", model.intercept_)
+
+# Plot regression line
+plt.scatter(X, y, color='blue')
+plt.plot(X_test, y_pred, color='red', linewidth=2)
+plt.xlabel('Average Number of Rooms (RM)')
+plt.ylabel('Price')
+plt.title('Simple Linear Regression: House Price Prediction')
+plt.show()
+
+Q.2. Use Apriori algorithm on groceries dataset to find which items are brought together. 
+Use minimum support =0.25
+
+
+# Import libraries
+import pandas as pd
+from mlxtend.frequent_patterns import apriori, association_rules
+
+# Load groceries dataset (replace 'groceries.csv' with your file)
+# Assume dataset is in transaction format: one transaction per row, items separated by commas
+data = pd.read_csv('groceries.csv', header=None)
+
+# Convert dataset to list of lists
+transactions = data.values.tolist()
+transactions = [[str(item) for item in t if str(item) != 'nan'] for t in transactions]
+
+# Create one-hot encoded dataframe
+from mlxtend.preprocessing import TransactionEncoder
+te = TransactionEncoder()
+te_ary = te.fit(transactions).transform(transactions)
+df_onehot = pd.DataFrame(te_ary, columns=te.columns_)
+
+# Apply Apriori algorithm with minimum support 0.25
+frequent_itemsets = apriori(df_onehot, min_support=0.25, use_colnames=True)
+print("Frequent Itemsets:\n", frequent_itemsets)
+
+# Generate association rules
+rules = association_rules(frequent_itemsets, metric='confidence', min_threshold=0.5)
+print("\nAssociation Rules:\n", rules)

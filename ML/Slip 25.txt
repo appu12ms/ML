@@ -1,0 +1,77 @@
+Slip 25
+
+Q.1. Write a python program to implement Polynomial Regression for house price dataset.  
+[15 M] 
+
+# Import libraries
+import pandas as pd
+import numpy as np
+from sklearn.linear_model import LinearRegression
+from sklearn.preprocessing import PolynomialFeatures
+from sklearn.metrics import mean_squared_error, r2_score
+import matplotlib.pyplot as plt
+
+# Load house price dataset (replace 'house.csv' with your file)
+df = pd.read_csv('house.csv')
+
+# Remove null values
+df = df.dropna()
+
+# Feature and target (choose one feature for simplicity, e.g., 'RM')
+X = df[['RM']]  # Average number of rooms
+y = df['Price']
+
+# Polynomial Regression (degree 2)
+poly = PolynomialFeatures(degree=2)
+X_poly = poly.fit_transform(X)
+poly_model = LinearRegression()
+poly_model.fit(X_poly, y)
+y_pred = poly_model.predict(X_poly)
+
+# Evaluate model
+mse = mean_squared_error(y, y_pred)
+r2 = r2_score(y, y_pred)
+print("Polynomial Regression MSE:", mse)
+print("R-squared:", r2)
+
+# Plot results
+plt.scatter(X, y, color='blue')
+plt.plot(X, y_pred, color='red', linewidth=2)
+plt.xlabel('Average Number of Rooms (RM)')
+plt.ylabel('Price')
+plt.title('Polynomial Regression: House Price Prediction')
+plt.show()
+
+
+
+Q.2. Create a two layered neural network with relu and sigmoid activation function. 
+
+
+# Import libraries
+import numpy as np
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Dense
+
+# Sample dataset (features X, target y)
+# Replace with your actual dataset
+X = np.array([[0,0],[0,1],[1,0],[1,1]])
+y = np.array([[0],[1],[1],[0]])  # Example: XOR problem
+
+# Create a two-layer neural network
+model = Sequential()
+model.add(Dense(4, input_dim=2, activation='relu'))  # First hidden layer with ReLU
+model.add(Dense(1, activation='sigmoid'))           # Output layer with Sigmoid
+
+# Compile model
+model.compile(optimizer='adam', loss='binary_crossentropy', metrics=['accuracy'])
+
+# Train model
+model.fit(X, y, epochs=1000, verbose=0)
+
+# Evaluate model
+loss, accuracy = model.evaluate(X, y)
+print("Neural Network Accuracy:", accuracy)
+
+# Make predictions
+predictions = model.predict(X)
+print("Predictions:\n", predictions)

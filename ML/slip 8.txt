@@ -1,0 +1,99 @@
+slip 8
+
+Q.1. Write a python program to categorize the given news text into one of the available 20 
+categories of news groups, using multinomial Naïve Bayes machine learning model.
+ [15 M] 
+
+# Import libraries
+from sklearn.datasets import fetch_20newsgroups
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.model_selection import train_test_split
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.metrics import accuracy_score, classification_report
+
+# Load 20 Newsgroups dataset
+categories = None  # Use all categories
+news = fetch_20newsgroups(subset='all', categories=categories, remove=('headers', 'footers', 'quotes'))
+
+# Features and target
+X = news.data
+y = news.target
+
+# Convert text to numerical features using TF-IDF
+vectorizer = TfidfVectorizer(stop_words='english')
+X_vectorized = vectorizer.fit_transform(X)
+
+# Split dataset into training/testing sets
+X_train, X_test, y_train, y_test = train_test_split(X_vectorized, y, test_size=0.2, random_state=42)
+
+# Train Multinomial Naive Bayes model
+model = MultinomialNB()
+model.fit(X_train, y_train)
+
+# Predict on test data
+y_pred = model.predict(X_test)
+
+# Evaluate model
+accuracy = accuracy_score(y_test, y_pred)
+report = classification_report(y_test, y_pred, target_names=news.target_names)
+
+print("Accuracy:", accuracy)
+print("\nClassification Report:\n", report)
+
+# Optional: Predict category for a new news text
+sample_text = ["NASA plans new mission to Mars next year"]
+sample_vector = vectorizer.transform(sample_text)
+predicted_category = news.target_names[model.predict(sample_vector)[0]]
+print("\nPredicted category for sample text:", predicted_category)
+
+
+
+Q.2. Write a python program to implement Decision Tree whether or not to play Tennis. 
+
+
+# Import libraries
+import pandas as pd
+from sklearn.tree import DecisionTreeClassifier, plot_tree
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import accuracy_score, confusion_matrix
+
+# Create Tennis dataset (example)
+data = {
+    'Outlook': ['Sunny','Sunny','Overcast','Rain','Rain','Rain','Overcast','Sunny','Sunny','Rain','Sunny','Overcast','Overcast','Rain'],
+    'Temperature': ['Hot','Hot','Hot','Mild','Cool','Cool','Cool','Mild','Cool','Mild','Mild','Mild','Hot','Mild'],
+    'Humidity': ['High','High','High','High','Normal','Normal','Normal','High','Normal','Normal','Normal','High','Normal','High'],
+    'Windy': [False, True, False, False, False, True, True, False, False, False, True, True, False, True],
+    'Play': ['No','No','Yes','Yes','Yes','No','Yes','No','Yes','Yes','Yes','Yes','Yes','No']
+}
+
+df = pd.DataFrame(data)
+
+# Convert categorical variables to numeric using factorize
+for col in ['Outlook','Temperature','Humidity','Windy']:
+    df[col] = pd.factorize(df[col])[0]
+
+# Features and target
+X = df[['Outlook','Temperature','Humidity','Windy']]
+y = df['Play']
+
+# Split dataset
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# Train Decision Tree classifier
+dt_model = DecisionTreeClassifier(criterion='entropy', random_state=42)
+dt_model.fit(X_train, y_train)
+
+# Predict on test data
+y_pred = dt_model.predict(X_test)
+
+# Evaluate model
+accuracy = accuracy_score(y_test, y_pred)
+cm = confusion_matrix(y_test, y_pred)
+print("Accuracy:", accuracy)
+print("\nConfusion Matrix:\n", cm)
+
+# Plot Decision Tree
+import matplotlib.pyplot as plt
+plt.figure(figsize=(12,8))
+plot_tree(dt_model, feature_names=X.columns, class_names=dt_model.classes_, filled=True)
+plt.show()

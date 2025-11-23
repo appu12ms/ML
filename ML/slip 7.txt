@@ -1,0 +1,83 @@
+slip 7
+
+Q.1.  Fit the simple linear regression model to Salary_positions.csv data. Predict the sa 
+of level 11 and level 12 employees. 
+
+
+# Import libraries
+import pandas as pd
+from sklearn.linear_model import LinearRegression
+import matplotlib.pyplot as plt
+
+# Load dataset (replace 'Salary_positions.csv' with your file)
+df = pd.read_csv('Salary_positions.csv')
+
+# Check dataset
+print(df.head())
+
+# Features and target
+X = df[['Level']]  # Independent variable
+y = df['Salary']   # Dependent variable
+
+# Create Linear Regression model
+model = LinearRegression()
+model.fit(X, y)
+
+# Predict salary for level 11 and 12
+level_values = pd.DataFrame({'Level': [11, 12]})
+predicted_salary = model.predict(level_values)
+print("Predicted Salary for Level 11:", predicted_salary[0])
+print("Predicted Salary for Level 12:", predicted_salary[1])
+
+# Optional: Visualize
+plt.scatter(X, y, color='blue')
+plt.plot(X, model.predict(X), color='red')
+plt.xlabel('Level')
+plt.ylabel('Salary')
+plt.title('Simple Linear Regression: Salary vs Level')
+plt.show()
+
+
+
+Q.2. Write a python program to implement Naive Bayes on weather forecast dataset. 
+
+
+# Import libraries
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.naive_bayes import GaussianNB
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+
+# Load dataset (replace 'weather.csv' with your file)
+df = pd.read_csv('weather.csv')
+
+# Check dataset
+print(df.head())
+
+# Convert categorical features to numeric if needed
+for col in df.columns:
+    if df[col].dtype == 'object':
+        df[col] = pd.factorize(df[col])[0]
+
+# Features and target
+X = df.drop('Play', axis=1)  # Assuming 'Play' is target column (Yes/No)
+y = df['Play']
+
+# Split dataset into train/test sets
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# Create Gaussian Naive Bayes model
+model = GaussianNB()
+model.fit(X_train, y_train)
+
+# Predict on test data
+y_pred = model.predict(X_test)
+
+# Evaluate model
+accuracy = accuracy_score(y_test, y_pred)
+cm = confusion_matrix(y_test, y_pred)
+report = classification_report(y_test, y_pred)
+
+print("Accuracy:", accuracy)
+print("\nConfusion Matrix:\n", cm)
+print("\nClassification Report:\n", report)
